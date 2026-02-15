@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAmud - Crown Heights Amud Matching</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #2c3e50;
+            --light-navy: #34495e;
+            --off-white: #f8f9fa;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --gold: #d4af37;
+            --success: #28a745;
+            --warning: #ffc107;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--off-white);
+            color: var(--navy);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .tagline {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .user-role {
+            background: var(--light-navy);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--light-gray);
+            padding: 0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            overflow-x: auto;
+        }
+
+        .nav-tabs li {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .nav-tabs button {
+            width: 100%;
+            padding: 16px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+            color: var(--gray);
+            transition: all 0.2s;
+        }
+
+        .nav-tabs button:hover {
+            background: var(--off-white);
+        }
+
+        .nav-tabs button.active {
+            color: var(--navy);
+            border-bottom-color: var(--navy);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 30px 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--navy);
+        }
+
+        /* Filters */
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="text"], input[type="email"], input[type="date"], textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 15px;
+            background: white;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--navy);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-group label {
+            text-transform: none;
+            letter-spacing: normal;
+            font-size: 15px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        /* Slot List */
+        .slot-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .slot-item {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+        }
+
+        .slot-item:hover {
+            border-color: var(--navy);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .slot-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .slot-details {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: var(--gray);
+            flex-wrap: wrap;
+        }
+
+        .slot-detail {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Buttons */
+        button.btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--light-navy);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--navy);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--navy);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* Status Badge */
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status.open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.held {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.assigned {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status.member {
+            background: var(--gold);
+            color: white;
+        }
+
+        /* Gabbai Dashboard */
+        .request-queue {
+            display: grid;
+            gap: 12px;
+        }
+
+        .request-item {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-left: 4px solid var(--warning);
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .request-item.priority {
+            border-left-color: var(--gold);
+            background: #fffef7;
+        }
+
+        .request-item.whitelisted {
+            border-left-color: var(--success);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        /* Shul Directory */
+        .shul-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .shul-card {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .shul-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .shul-info {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 16px;
+        }
+
+        .shul-times {
+            background: var(--off-white);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .shul-times div {
+            margin-bottom: 4px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--navy);
+            color: white;
+            padding: 30px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .donation-cta {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .donation-cta h3 {
+            margin-bottom: 12px;
+        }
+
+        .donation-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .donation-buttons button {
+            background: white;
+            color: var(--navy);
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .donation-buttons button:hover {
+            background: var(--gold);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: var(--off-white);
+            border-left: 4px solid var(--navy);
+            padding: 16px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .info-box p {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .info-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Whitelist Toggle */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--light-gray);
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .slot-item {
+                grid-template-columns: 1fr;
+            }
+
+            .shul-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .copy-button {
+            background: var(--light-navy);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .copy-button:hover {
+            background: var(--navy);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <h1>OpenAmud</h1>
+                    <div class="tagline">Crown Heights Amud Matching</div>
+                    <div style="font-size: 11px; opacity: 0.85; margin-top: 6px; font-style: italic;">
+                        לזכר נשמת ר׳ יוסף ישראל בן שמעון מאיר ע״ה
+                    </div>
+                </div>
+                <div class="user-role" id="userRole">Member</div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul class="nav-tabs">
+                <li><button class="active" data-tab="find">Find Amud</button></li>
+                <li><button data-tab="assignments">My Assignments</button></li>
+                <li><button data-tab="yahrzeit">Submit Yahrzeit</button></li>
+                <li><button data-tab="shuls">Shuls</button></li>
+                <li><button data-tab="gabbai" style="display:none;">Gabbai</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <!-- Find Amud Tab -->
+            <div class="tab-content active" id="find">
+                <div class="card">
+                    <div class="card-header">Available Slots</div>
+                    
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>Date</label>
+                            <input type="date" id="filterDate">
+                        </div>
+                        <div class="filter-group">
+                            <label>Shul</label>
+                            <select id="filterShul">
+                                <option value="">All Shuls</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Tefillah</label>
+                            <select id="filterTefillah">
+                                <option value="">All Times</option>
+                                <option value="shacharis">Shacharis</option>
+                                <option value="mincha">Mincha</option>
+                                <option value="maariv">Maariv</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="slot-list" id="slotList"></div>
+                </div>
+            </div>
+
+            <!-- My Assignments Tab -->
+            <div class="tab-content" id="assignments">
+                <div class="card">
+                    <div class="card-header">My Assignments</div>
+                    <div id="myAssignments"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Pending Requests</div>
+                    <div id="pendingRequests"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Chiyuv Information</div>
+                    <div class="form-group">
+                        <label>Chiyuv Start Date</label>
+                        <input type="date" id="chiyuvStart">
+                    </div>
+                    <div class="form-group">
+                        <label>Days You CAN'T Commit To</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-sunday" value="0">
+                            <label for="day-sunday">Sunday</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-monday" value="1">
+                            <label for="day-monday">Monday</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-tuesday" value="2">
+                            <label for="day-tuesday">Tuesday</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-wednesday" value="3">
+                            <label for="day-wednesday">Wednesday</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-thursday" value="4">
+                            <label for="day-thursday">Thursday</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-friday" value="5">
+                            <label for="day-friday">Friday</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="day-shabbos" value="6">
+                            <label for="day-shabbos">Shabbos</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary">Save Information</button>
+                </div>
+            </div>
+
+            <!-- Submit Yahrzeit Tab -->
+            <div class="tab-content" id="yahrzeit">
+                <div class="card">
+                    <div class="card-header">Submit Yahrzeit Information</div>
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Share your yahrzeit dates so gabbaim can notify you when dates approach. Dates are tracked in both Hebrew and English calendars.
+                    </p>
+
+                    <div class="form-group">
+                        <label>Your Full Name *</label>
+                        <input type="text" id="yahrzeitSubmitterName" placeholder="e.g., Yisroel Cohen" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Your Email *</label>
+                        <input type="email" id="yahrzeitSubmitterEmail" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Your Phone *</label>
+                        <input type="text" id="yahrzeitSubmitterPhone" placeholder="(718) 555-1234" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Name of Niftar/Nifteres *</label>
+                        <input type="text" id="yahrzeitName" placeholder="e.g., Father - Moshe ben Avraham" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hebrew Date of Yahrzeit *</label>
+                        <input type="text" id="yahrzeitHebrewDate" placeholder="e.g., 15 Adar, 3 Tishrei" required>
+                        <small style="color: var(--gray); display: block; margin-top: 4px;">
+                            If you only know the English date, we'll convert it for you
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>English Date (if known)</label>
+                        <input type="date" id="yahrzeitEnglishDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you a current paid member of this shul? *</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="yahrzeitIsMember">
+                            <label for="yahrzeitIsMember">Yes, I am a current paid member</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Your Shul</label>
+                        <select id="yahrzeitShul">
+                            <option value="">Select your shul</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="submitYahrzeit()">Submit Yahrzeit</button>
+                </div>
+            </div>
+
+            <!-- Shuls Tab -->
+            <div class="tab-content" id="shuls">
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Participating Shuls</span>
+                        <button class="btn btn-primary" onclick="openAddShulModal()">+ Add Shul</button>
+                    </div>
+                    <div class="shul-grid" id="shulGrid"></div>
+                </div>
+            </div>
+
+            <!-- Gabbai Dashboard -->
+            <div class="tab-content" id="gabbai">
+                <div class="card">
+                    <div class="card-header">Gabbai Settings</div>
+                    
+                    <div class="form-group">
+                        <label>Auto-Approve Mode</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoApproveToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span id="autoApproveLabel">Manual Review (Click to enable auto-approve)</span>
+                        </div>
+                        <small style="color: var(--gray); display: block; margin-top: 8px;">
+                            When enabled, all requests are automatically approved. Whitelisted members bypass this setting.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Yahrzeit Collection Link</label>
+                        <div class="info-box">
+                            <p><strong>Share this link with your congregation:</strong></p>
+                            <p id="yahrzeitLink" style="word-break: break-all; font-family: monospace; color: var(--navy);">
+                                https://openamud.org/yahrzeit?shul=YOUR_SHUL_ID
+                            </p>
+                            <button class="copy-button" onclick="copyYahrzeitLink()">Copy Link</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Today's Requests</div>
+                    <div class="request-queue" id="todayRequests"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Upcoming Requests</div>
+                    <div class="request-queue" id="upcomingRequests"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Manage Whitelist</div>
+                    <p style="margin-bottom: 16px; color: var(--gray);">
+                        Whitelisted members are automatically approved even when manual review is enabled.
+                    </p>
+                    <div id="whitelistMembers"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Yahrzeit Submissions</div>
+                    <div id="yahrzeitSubmissions"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="donation-cta">
+                    <h3>Support OpenAmud</h3>
+                    <p style="margin-bottom: 16px;">OpenAmud is a free community service. If this helps bring kavod and calm during your chiyuv, please consider a voluntary donation.</p>
+                    <div class="donation-buttons">
+                        <button onclick="donate(18)">$18 - Supporter</button>
+                        <button onclick="donate(36)">$36 - Sponsor a Week</button>
+                        <button onclick="donate(180)">$180 - Sponsor a Shul</button>
+                    </div>
+                </div>
+                <p style="opacity: 0.8; font-size: 14px;">A Crown Heights community service · Made with kavod</p>
+                <p style="margin-top: 16px; font-style: italic; opacity: 0.9; font-size: 13px;">
+                    In loving memory of ר׳ יוסף ישראל בן שמעון מאיר ע״ה - Rosenberg<br>
+                    <span style="font-size: 12px; opacity: 0.8;">May this chesed be an aliyah for his neshama</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Request Modal -->
+    <div class="modal" id="requestModal">
+        <div class="modal-content">
+            <div class="modal-header">Request Amud</div>
+            <div id="modalSlotInfo"></div>
+            
+            <div class="form-group">
+                <label>Reason for Request</label>
+                <select id="requestReason">
+                    <option value="eleven_months">Eleven Months</option>
+                    <option value="yahrzeit">Yahrzeit</option>
+                    <option value="shloshim">Shloshim</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Note (Optional)</label>
+                <input type="text" id="requestNote" placeholder="Any additional information">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Shul Modal -->
+    <div class="modal" id="addShulModal">
+        <div class="modal-content">
+            <div class="modal-header">Suggest a Shul</div>
+            <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px;">
+                Submit a shul for admin approval. All submissions will be reviewed before being added to the directory.
+            </p>
+            
+            <div class="form-group">
+                <label>Shul Name *</label>
+                <input type="text" id="shulName" name="shul-name" placeholder="e.g., Bais Menachem" required>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address *</label>
+                <input type="text" id="shulAddress" name="shul-address" placeholder="e.g., 123 Kingston Ave, Brooklyn, NY 11213" required>
+            </div>
+
+            <div class="form-group">
+                <label>Minyan Time (One Example) *</label>
+                <input type="text" id="shulMinyanTime" name="minyan-time" placeholder="e.g., Shacharis: 8:00 AM" required>
+            </div>
+
+            <div class="form-group">
+                <label>Gabbai Name</label>
+                <input type="text" id="shulGabbaiName" name="gabbai-name" placeholder="e.g., Rabbi Moshe Cohen">
+            </div>
+
+            <div class="form-group">
+                <label>Gabbai Contact *</label>
+                <input type="text" id="shulGabbaiContact" name="gabbai-contact" placeholder="Phone or email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Your Name *</label>
+                <input type="text" id="submitterName" name="submitter-name" placeholder="Your name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Your Email *</label>
+                <input type="email" id="submitterEmail" name="submitter-email" placeholder="your@email.com" required>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddShulModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitShul()">Submit for Approval</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5/dist/bundle.min.js"></script>
+    <script>
+        // Sample data storage
+        let userData = {
+            role: 'member', // or 'gabbai' or 'admin'
+            name: 'Yisroel Cohen',
+            assignments: [],
+            requests: [],
+            excludedDays: [],
+            isWhitelisted: false
+        };
+
+        let gabbaSettings = {
+            autoApprove: false,
+            whitelist: [] // Array of member IDs that auto-approve
+        };
+
+        let shuls = [
+            {
+                id: 1,
+                name: "770 - Lubavitch World Headquarters",
+                address: "770 Eastern Parkway, Brooklyn, NY 11213",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "Every 15 min from 6:30 AM-12:00 PM",
+                    mincha: "3:15 PM",
+                    maariv: "9:30 PM"
+                },
+                gabbai: "",
+                notes: "Main shul - continuous minyanim"
+            },
+            {
+                id: 2,
+                name: "Oholei Torah",
+                address: "667 Eastern Parkway, Brooklyn, NY 11213",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "8:15 AM",
+                    mincha: "1:45 PM",
+                    maariv: "8:15 PM"
+                },
+                gabbai: "(718) 774-5050",
+                notes: "Yeshiva campus"
+            },
+            {
+                id: 3,
+                name: "Bais Levi Yitzchak",
+                address: "556 Crown Street, Brooklyn, NY 11213",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "8:00 AM",
+                    mincha: "7:30 PM",
+                    maariv: "9:00 PM"
+                },
+                gabbai: "",
+                notes: "Rabbi Mendel Lerman"
+            },
+            {
+                id: 4,
+                name: "Oihel Nosson",
+                address: "580 Crown Street, Brooklyn, NY 11213",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "9:30 AM",
+                    mincha: "7:45 PM",
+                    maariv: "8:45 PM"
+                },
+                gabbai: "",
+                notes: "Backyard minyan"
+            },
+            {
+                id: 5,
+                name: "Best Shul",
+                address: "382 Crown Street, Brooklyn, NY 11225",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "8:00 AM",
+                    mincha: "8:00 PM",
+                    maariv: "9:00 PM"
+                },
+                gabbai: "",
+                notes: ""
+            },
+            {
+                id: 6,
+                name: "Montgomery Street (614)",
+                address: "614 Montgomery Street, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "8:00 AM",
+                    mincha: "7:50 PM",
+                    maariv: "8:50 PM"
+                },
+                gabbai: "",
+                notes: ""
+            },
+            {
+                id: 7,
+                name: "Montgomery Street (695)",
+                address: "695 Montgomery Street, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "9:00 AM",
+                    mincha: "8:00 PM",
+                    maariv: "9:00 PM"
+                },
+                gabbai: "",
+                notes: "Between Kingston & Albany"
+            },
+            {
+                id: 8,
+                name: "Empire Boulevard (640)",
+                address: "640 Empire Boulevard, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "10:00 AM",
+                    mincha: "3:15 PM",
+                    maariv: "9:30 PM"
+                },
+                gabbai: "",
+                notes: "In the back"
+            },
+            {
+                id: 9,
+                name: "Empire Boulevard (714)",
+                address: "714 Empire Boulevard, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "7:15 AM",
+                    mincha: "7:30 PM",
+                    maariv: "9:30 PM"
+                },
+                gabbai: "",
+                notes: "In the back"
+            },
+            {
+                id: 10,
+                name: "President Street (1647)",
+                address: "1647 President Street, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "9:30 AM",
+                    mincha: "7:00 PM",
+                    maariv: "9:30 PM"
+                },
+                gabbai: "",
+                notes: "Porch minyan with Torah - open for chiyuv"
+            },
+            {
+                id: 11,
+                name: "Union Street Minyan",
+                address: "Union St. between Kingston & Albany, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "7:15 AM, 9:30 AM",
+                    mincha: "7:30 PM",
+                    maariv: "8:50 PM"
+                },
+                gabbai: "",
+                notes: ""
+            },
+            {
+                id: 12,
+                name: "Sterling Street Minyan",
+                address: "Sterling Street, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "8:30 AM, 9:45 AM",
+                    mincha: "7:00 PM",
+                    maariv: "8:45 PM, 9:30 PM"
+                },
+                gabbai: "",
+                notes: ""
+            },
+            {
+                id: 13,
+                name: "763 Eastern Parkway",
+                address: "763 Eastern Parkway Courtyard, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "9:00 AM",
+                    mincha: "7:15 PM",
+                    maariv: "9:00 PM"
+                },
+                gabbai: "",
+                notes: "Courtyard minyan"
+            },
+            {
+                id: 14,
+                name: "810 Eastern Parkway",
+                address: "810 Eastern Parkway, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "9:30 AM",
+                    mincha: "7:30 PM",
+                    maariv: "9:00 PM"
+                },
+                gabbai: "",
+                notes: ""
+            },
+            {
+                id: 15,
+                name: "Chevra Shas",
+                address: "Crown St. between New York & Nostrand, Brooklyn, NY",
+                nusach: "Chabad",
+                times: {
+                    shacharis: "8:00 AM",
+                    mincha: "8:00 PM",
+                    maariv: "9:05 PM"
+                },
+                gabbai: "",
+                notes: ""
+            }
+        ];
+
+        // Generate slots including Shabbos for yahrzeit
+        let slots = [];
+        function generateSlots() {
+            slots = [];
+            const today = new Date();
+            for (let i = 0; i < 14; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() + i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayOfWeek = date.getDay();
+                
+                shuls.forEach(shul => {
+                    // Regular weekday slots
+                    if (dayOfWeek !== 6) { // Not Shabbos
+                        if (dayOfWeek === 5) { // Friday - no regular Maariv
+                            slots.push({
+                                id: slots.length + 1,
+                                shul_id: shul.id,
+                                date: dateStr,
+                                tefillah: "shacharis",
+                                time: "8:00 AM",
+                                status: "open",
+                                yahrzeitOnly: false
+                            });
+                        } else {
+                            ['shacharis', 'mincha', 'maariv'].forEach(tefillah => {
+                                slots.push({
+                                    id: slots.length + 1,
+                                    shul_id: shul.id,
+                                    date: dateStr,
+                                    tefillah: tefillah,
+                                    time: tefillah === 'shacharis' ? '8:00 AM' : tefillah === 'mincha' ? '7:30 PM' : '9:00 PM',
+                                    status: "open",
+                                    yahrzeitOnly: false
+                                });
+                            });
+                        }
+                    }
+                    
+                    // Shabbos slots - yahrzeit only
+                    if (dayOfWeek === 6) {
+                        slots.push({
+                            id: slots.length + 1,
+                            shul_id: shul.id,
+                            date: dateStr,
+                            tefillah: "shacharis",
+                            time: "10:00 AM",
+                            status: "open",
+                            yahrzeitOnly: true
+                        });
+                        slots.push({
+                            id: slots.length + 1,
+                            shul_id: shul.id,
+                            date: dateStr,
+                            tefillah: "mincha",
+                            time: "7:00 PM",
+                            status: "open",
+                            yahrzeitOnly: true
+                        });
+                    }
+                    
+                    // Friday night Maariv - yahrzeit only
+                    if (dayOfWeek === 5) {
+                        slots.push({
+                            id: slots.length + 1,
+                            shul_id: shul.id,
+                            date: dateStr,
+                            tefillah: "maariv",
+                            time: "7:00 PM",
+                            status: "open",
+                            yahrzeitOnly: true
+                        });
+                    }
+                });
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            generateSlots();
+            setToday();
+            populateShulFilter();
+            populateYahrzeitShul();
+            renderSlots();
+            renderShuls();
+            setupTabs();
+            updateUserRole();
+            setupAutoApproveToggle();
+        });
+
+        function setToday() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('filterDate').value = today;
+        }
+
+        function populateShulFilter() {
+            const select = document.getElementById('filterShul');
+            shuls.forEach(shul => {
+                const option = document.createElement('option');
+                option.value = shul.id;
+                option.textContent = shul.name;
+                select.appendChild(option);
+            });
+        }
+
+        function populateYahrzeitShul() {
+            const select = document.getElementById('yahrzeitShul');
+            shuls.forEach(shul => {
+                const option = document.createElement('option');
+                option.value = shul.id;
+                option.textContent = shul.name;
+                select.appendChild(option);
+            });
+        }
+
+        function renderSlots() {
+            const list = document.getElementById('slotList');
+            const dateFilter = document.getElementById('filterDate').value;
+            const shulFilter = document.getElementById('filterShul').value;
+            const tefillahFilter = document.getElementById('filterTefillah').value;
+
+            let filtered = slots.filter(slot => {
+                if (slot.status !== 'open') return false;
+                if (dateFilter && slot.date !== dateFilter) return false;
+                if (shulFilter && slot.shul_id != shulFilter) return false;
+                if (tefillahFilter && slot.tefillah !== tefillahFilter) return false;
+                
+                // Filter out excluded days for 11-month chiyuvim
+                const slotDate = new Date(slot.date + 'T00:00:00');
+                const dayOfWeek = slotDate.getDay();
+                if (userData.excludedDays.includes(dayOfWeek)) return false;
+                
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No available slots</h3>
+                        <p>Try adjusting your filters or check back later</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(slot => {
+                const shul = shuls.find(s => s.id === slot.shul_id);
+                const date = new Date(slot.date + 'T00:00:00');
+                const dateStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                const yahrzeitBadge = slot.yahrzeitOnly ? '<span class="status" style="background: #e3f2fd; color: #0d47a1;">Yahrzeit Only</span>' : '';
+                
+                return `
+                    <div class="slot-item">
+                        <div class="slot-info">
+                            <h3>${shul.name} - ${capitalizeFirst(slot.tefillah)}</h3>
+                            <div class="slot-details">
+                                <div class="slot-detail">${dateStr}</div>
+                                <div class="slot-detail">${slot.time}</div>
+                                <div class="slot-detail"><span class="status open">Available</span></div>
+                                ${yahrzeitBadge ? '<div class="slot-detail">' + yahrzeitBadge + '</div>' : ''}
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="openRequestModal(${slot.id})">Request</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderShuls() {
+            const grid = document.getElementById('shulGrid');
+            grid.innerHTML = shuls.map(shul => `
+                <div class="shul-card">
+                    <h3>${shul.name}</h3>
+                    <div class="shul-info">
+                        ${shul.address}<br>
+                        Nusach: ${shul.nusach}
+                        ${shul.gabbai ? '<br>' + shul.gabbai : ''}
+                    </div>
+                    <div class="shul-times">
+                        <div><strong>Shacharis:</strong> ${shul.times.shacharis}</div>
+                        <div><strong>Mincha:</strong> ${shul.times.mincha}</div>
+                        <div><strong>Maariv:</strong> ${shul.times.maariv}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.nav-tabs button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                    document.getElementById(btn.dataset.tab).classList.add('active');
+                });
+            });
+
+            // Filter listeners
+            ['filterDate', 'filterShul', 'filterTefillah'].forEach(id => {
+                document.getElementById(id).addEventListener('change', renderSlots);
+            });
+            
+            // Excluded days listeners
+            ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'shabbos'].forEach(day => {
+                const checkbox = document.getElementById(`day-${day}`);
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => {
+                        const dayNum = parseInt(e.target.value);
+                        if (e.target.checked) {
+                            if (!userData.excludedDays.includes(dayNum)) {
+                                userData.excludedDays.push(dayNum);
+                            }
+                        } else {
+                            userData.excludedDays = userData.excludedDays.filter(d => d !== dayNum);
+                        }
+                        renderSlots();
+                    });
+                }
+            });
+        }
+
+        function updateUserRole() {
+            document.getElementById('userRole').textContent = capitalizeFirst(userData.role);
+            
+            if (userData.role === 'gabbai' || userData.role === 'admin') {
+                document.querySelector('[data-tab="gabbai"]').style.display = 'block';
+            }
+        }
+
+        function setupAutoApproveToggle() {
+            const toggle = document.getElementById('autoApproveToggle');
+            const label = document.getElementById('autoApproveLabel');
+            
+            toggle.addEventListener('change', (e) => {
+                gabbaSettings.autoApprove = e.target.checked;
+                label.textContent = e.target.checked ? 
+                    'Auto-Approve Enabled' : 
+                    'Manual Review (Click to enable auto-approve)';
+            });
+        }
+
+        function openRequestModal(slotId) {
+            const slot = slots.find(s => s.id === slotId);
+            const shul = shuls.find(s => s.id === slot.shul_id);
+            const date = new Date(slot.date + 'T00:00:00');
+            const dateStr = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            
+            document.getElementById('modalSlotInfo').innerHTML = `
+                <div style="background: var(--off-white); padding: 16px; border-radius: 6px; margin-bottom: 20px;">
+                    <strong>${shul.name}</strong><br>
+                    ${capitalizeFirst(slot.tefillah)} - ${slot.time}<br>
+                    ${dateStr}
+                    ${slot.yahrzeitOnly ? '<br><span style="color: #0d47a1; font-weight: 500;">Yahrzeit/Shabbos Slot</span>' : ''}
+                </div>
+            `;
+            
+            document.getElementById('requestModal').classList.add('active');
+            document.getElementById('requestModal').dataset.slotId = slotId;
+        }
+
+        function closeModal() {
+            document.getElementById('requestModal').classList.remove('active');
+        }
+
+        function openAddShulModal() {
+            document.getElementById('addShulModal').classList.add('active');
+        }
+
+        function closeAddShulModal() {
+            document.getElementById('addShulModal').classList.remove('active');
+            // Clear form
+            document.getElementById('shulName').value = '';
+            document.getElementById('shulAddress').value = '';
+            document.getElementById('shulMinyanTime').value = '';
+            document.getElementById('shulGabbaiName').value = '';
+            document.getElementById('shulGabbaiContact').value = '';
+            document.getElementById('submitterName').value = '';
+            document.getElementById('submitterEmail').value = '';
+        }
+
+        function submitRequest() {
+            const slotId = parseInt(document.getElementById('requestModal').dataset.slotId);
+            const reason = document.getElementById('requestReason').value;
+            const note = document.getElementById('requestNote').value;
+            
+            const slot = slots.find(s => s.id === slotId);
+            
+            // Check if auto-approve or whitelisted
+            const shouldAutoApprove = gabbaSettings.autoApprove || userData.isWhitelisted;
+            
+            slot.status = shouldAutoApprove ? 'assigned' : 'held';
+            
+            userData.requests.push({
+                slot_id: slotId,
+                reason: reason,
+                note: note,
+                status: shouldAutoApprove ? 'approved' : 'pending'
+            });
+            
+            closeModal();
+            renderSlots();
+            
+            const message = shouldAutoApprove ? 
+                'Request auto-approved! Slot is yours.' : 
+                'Request submitted! The gabbai will review and approve shortly.';
+            alert(message);
+        }
+
+        function submitShul() {
+            const shulName = document.getElementById('shulName').value.trim();
+            const shulAddress = document.getElementById('shulAddress').value.trim();
+            const shulMinyanTime = document.getElementById('shulMinyanTime').value.trim();
+            const shulGabbaiName = document.getElementById('shulGabbaiName').value.trim();
+            const shulGabbaiContact = document.getElementById('shulGabbaiContact').value.trim();
+            const submitterName = document.getElementById('submitterName').value.trim();
+            const submitterEmail = document.getElementById('submitterEmail').value.trim();
+
+            if (!shulName || !shulAddress || !shulMinyanTime || !shulGabbaiContact || !submitterName || !submitterEmail) {
+                alert('Please fill in all required fields (marked with *)');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(submitterEmail)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+
+            alert(`Thank you for submitting ${shulName}!\n\nYour submission has been sent to the admin for review. You'll receive a confirmation email at ${submitterEmail} once it's approved.`);
+            
+            closeAddShulModal();
+        }
+
+        function submitYahrzeit() {
+            const name = document.getElementById('yahrzeitSubmitterName').value.trim();
+            const email = document.getElementById('yahrzeitSubmitterEmail').value.trim();
+            const phone = document.getElementById('yahrzeitSubmitterPhone').value.trim();
+            const niftarName = document.getElementById('yahrzeitName').value.trim();
+            const hebrewDate = document.getElementById('yahrzeitHebrewDate').value.trim();
+            const isMember = document.getElementById('yahrzeitIsMember').checked;
+            const shulId = document.getElementById('yahrzeitShul').value;
+
+            if (!name || !email || !phone || !niftarName || !hebrewDate) {
+                alert('Please fill in all required fields (marked with *)');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+
+            alert(`Thank you ${name}!\n\nYour yahrzeit information has been submitted. You'll receive notifications when the date approaches.\n\nMember status: ${isMember ? 'Yes' : 'No'}`);
+            
+            // Clear form
+            document.getElementById('yahrzeitSubmitterName').value = '';
+            document.getElementById('yahrzeitSubmitterEmail').value = '';
+            document.getElementById('yahrzeitSubmitterPhone').value = '';
+            document.getElementById('yahrzeitName').value = '';
+            document.getElementById('yahrzeitHebrewDate').value = '';
+            document.getElementById('yahrzeitEnglishDate').value = '';
+            document.getElementById('yahrzeitIsMember').checked = false;
+            document.getElementById('yahrzeitShul').value = '';
+        }
+
+        function copyYahrzeitLink() {
+            const link = document.getElementById('yahrzeitLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                alert('Link copied to clipboard!');
+            });
+        }
+
+        function donate(amount) {
+            alert(`Thank you for your ${amount === 18 ? 'support' : amount === 36 ? 'sponsorship of a week' : 'sponsorship of a shul'}! In production, this would redirect to Stripe for a $${amount} donation.`);
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+    </script>
+</body>
+</html>
